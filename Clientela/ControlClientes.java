@@ -12,9 +12,9 @@ public class ControlClientes{
     static{
         try {
             clientes = csv.cargar("archivo.csv");
-            System.out.println("Se cargaron las medicinas correctamente");
+            System.out.println("Se cargaron los clientes correctamente");
         } catch (NoSuchFileException e) {
-            System.out.println("El archivo no existe todavía, se empieza con inventario vacío.");
+            System.out.println("El archivo no existe todavía, se empieza sin clientes.");
         } catch (NumberFormatException e) {
             System.out.println("El CSV tiene un número mal escrito: " + e.getMessage());
         } catch (ArrayIndexOutOfBoundsException e) {
