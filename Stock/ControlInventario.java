@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.NoSuchFileException;
 import java.util.HashMap;
 import Medicina.EscrituraCSVMedicina;
+import Medicina.Ficha;
 import Medicina.Medicamento;
 
 public class ControlInventario{
@@ -12,7 +13,7 @@ public class ControlInventario{
 
     static{
         try {
-            medicinas = csv.cargar("archivo.csv");
+            medicinas = csv.cargar("medicinas.csv");
             System.out.println("Se cargaron las medicinas correctamente");
         } catch (NoSuchFileException e) {
             System.out.println("El archivo no existe todavía, se empieza con inventario vacío.");
@@ -39,6 +40,39 @@ public class ControlInventario{
                 + " | " + m.getFicha().getMarcaLab()
                 + " | " + m.getFicha().getPresentacion()
                 + " " + m.getFicha().getConcentracion());
+        }
+    }
+
+    public static void agregarMedicamento(Medicamento medicamento) {
+        if (medicinas.containsKey(medicamento.getNombre())) {
+            System.out.println("Ya existe un medicamento con ese nombre");
+            return;
+        }
+        medicinas.put(medicamento.getNombre(), medicamento);
+        guardarCambios();
+        System.out.println("Se registro " + medicamento.getNombre());
+    }
+
+    public static Medicamento buscarMedicamento(String nombre) {
+        return medicinas.get(nombre);
+    }
+
+    public static void mostrarMedicamento(Medicamento m) {
+        Ficha ficha = m.getFicha();
+        System.out.println("Nombre: " + m.getNombre());
+        System.out.println("Denominacion: " + ficha.getDenominacion());
+        System.out.println("Marca/Laboratorio: " + ficha.getMarcaLab());
+        System.out.println("Presentacion: " + ficha.getPresentacion());
+        System.out.println("Concentracion: " + ficha.getConcentracion());
+        System.out.println("Precio: $" + m.getPrecio());
+        System.out.println("Disponibles: " + m.getStock());
+    }
+
+    public static void guardarCambios() {
+        try {
+            csv.guardar(medicinas, "medicinas.csv");
+        } catch (IOException e) {
+            System.out.println("No se pudieron guardar las medicinas: " + e.getMessage());
         }
     }
 }
