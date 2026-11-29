@@ -45,7 +45,7 @@ public class EscrituraCSVClientes extends EscrituraCSV<Cliente>{
 
     @Override
     protected String clave(Cliente cliente) {
-        return cliente.getNombre();
+        return cliente.getNombreCompleto();
     }
 
 }

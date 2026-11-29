@@ -6,6 +6,7 @@ public class Cliente{
     private String correo;
     private long telefono;
     private Direccion direccion;
+    private Historial historial = new Historial();
  
     public Cliente(String nombre, String apellido, String correo, long telefono) {
         this.nombre = nombre;
@@ -25,7 +26,6 @@ public class Cliente{
     public String getNombre() {
         return nombre;
     }
-
     public void setNombre(String nombre) {
         this.nombre = nombre;
     }
@@ -33,7 +33,6 @@ public class Cliente{
     public String getApellido() {
         return apellido;
     }
-
     public void setApellido(String apellido) {
         this.nombre = apellido;
     }
@@ -45,7 +44,6 @@ public class Cliente{
     public String getCorreo() {
         return correo;
     }
-
     public void setCorreo(String correo) {
         this.correo = correo;
     }
@@ -53,7 +51,6 @@ public class Cliente{
     public long getTelefono() {
         return telefono;
     }
-
     public void setTelefono(long telefono) {
         this.telefono = telefono;
     }
@@ -61,9 +58,15 @@ public class Cliente{
     public Direccion getDireccion() {
         return direccion;
     }
-
     public void setDireccion(Direccion direccion) {
         this.direccion = direccion;
+    }
+
+    public Historial getHistorial() {
+        return historial;
+    }
+    public void setHistorial(Historial historial) {
+        this.historial = historial;
     }
 
     public void mostrarDatos() {

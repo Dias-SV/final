@@ -1,4 +1,4 @@
-package Clientela;
+package Medicina;
 
 public enum Tipo{
     ANTIBIOTICO("Antibiotico"),
