@@ -24,11 +24,15 @@ public class Historial {
         return null;
     }
 
+    public void agregarCompra(Compra compra) {
+        compras.add(compra);
+    }
+
     public int cajasRecientes(String nombreMedicamento, int dias) {
         LocalDate limite = LocalDate.now().minusDays(dias);
         int total = 0;
         for (Compra compra : compras) {
-            if (compra.getMedicamento().getNombre().equals(nombreMedicamento) && !compra.getFecha().isBefore(limite)) {
+            if (compra.getMedicamento().getNombre().equalsIgnoreCase(nombreMedicamento.trim()) && !compra.getFecha().isBefore(limite)) {
                 total += compra.getCantidadCajas();
             }
         }

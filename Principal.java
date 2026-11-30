@@ -294,7 +294,7 @@ public class Principal {
                             nuevoCliente = new Cliente(nombre, apellido, correo, telefono);
                         }
 
-                        ControlClientes.agregarCliente(nuevoCliente.getNombreCompleto(), nuevoCliente);
+                        ControlClientes.agregarCliente(nuevoCliente);
                         System.out.println("Cliente registrado correctamente: " + nuevoCliente.getNombreCompleto());
                     } catch (InputMismatchException e) {
                         entrada.nextLine();

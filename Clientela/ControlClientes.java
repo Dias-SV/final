@@ -24,8 +24,8 @@ public class ControlClientes{
     }
     
 
-    public static void agregarCliente(String nombre, Cliente cliente) {
-        clientes.put(nombre, cliente);
+    public static void agregarCliente(Cliente cliente) {
+        clientes.put(cliente.getNombreCompleto(), cliente);
         guardarCambios();
     }
 
@@ -43,7 +43,7 @@ public class ControlClientes{
         cliente.getHistorial().mostrarHistorial();
     }
 
-    private static void guardarCambios() {
+    public static void guardarCambios() {
         try {
             csv.guardar(clientes, "clientes.csv");
         } catch (IOException e) {

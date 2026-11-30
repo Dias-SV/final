@@ -54,7 +54,7 @@ public class Medicamento{
     }
 
     public void venderUno(){
-        if(this.stock > 1){
+        if(this.stock < 1){
             System.out.println("No hay suficiente producto para esa venta");
         } else{
             stock--;

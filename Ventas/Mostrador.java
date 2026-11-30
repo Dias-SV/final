@@ -1,9 +1,9 @@
 package Ventas;
 
-import java.io.IOException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import Exceptions.*;
+import Finanzas.ControlFinanzas;
 import Clientela.*;
 import Medicina.*;
 import Stock.ControlInventario;
@@ -171,30 +171,31 @@ public class Mostrador {
             throw new IllegalStateException("La venta no tiene productos");
         }
 
-        // Se verifica todo antes de descontar, para no dejar la venta a medias.
+        //Verificar sin tocar
         for (LineaVenta l : lineas) {
-            ControlLotes.descontar(l.getMedicamento().getNombre(), l.getCantidad());
-            if (l.  getCantidad() > l.getMedicamento().getStock()) {
-                throw new StockInsuficienteException(l.getMedicamento().getNombre(),l.getMedicamento().getStock(), l.getCantidad());
+            if (l.getCantidad() > l.getMedicamento().getStock()) {
+                throw new StockInsuficienteException(l.getMedicamento().getNombre(),
+                l.getMedicamento().getStock(), l.getCantidad());
             }
         }
+
         for (LineaVenta l : lineas) {
-            l.getMedicamento().setStock(l.getMedicamento().getStock() - l.getCantidad());
-            if (cliente != null) {
-                ControlRegulados.registrarDispensacion(cliente, l.getMedicamento(), l.getCantidad(),l.getPrecioUnitario(), fecha, folioReceta);
-            }
+            Medicamento med = l.getMedicamento();
+            ControlLotes.descontar(med.getNombre(), l.getCantidad());
+            med.setStock(med.getStock() - l.getCantidad());
+            ControlRegulados.registrarDispensacion(cliente, med, l.getCantidad(),
+                l.getPrecioUnitario(), fecha, folioReceta);   // ya ignora cliente null
         }
         confirmada = true;
 
-        try {
-            ControlInventario.csv.guardar(ControlInventario.medicinas, rutaInventario);
-        } catch (IOException e) {
-            System.out.println("La venta se registro, pero no se pudo guardar el inventario: " + e.getMessage());
+        ControlInventario.guardarCambios();
+        if (cliente != null) {
+            ControlClientes.guardarCambios();
         }
 
         String nomCliente = (cliente == null) ? "Publico general" : cliente.getNombreCompleto();
-        Finanzas.ControlFinanzas.getInstance().registrarVenta(fecha, nomCliente, getTotal());
-
+        ControlFinanzas.getInstance().registrarVenta(fecha, nomCliente, getTotal());
         return getTotal();
+
     }
 }

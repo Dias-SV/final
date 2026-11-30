@@ -4,14 +4,23 @@ import java.time.LocalDate;
 import Medicina.Medicamento;
 
 public class Compra {
+    private String nombreCliente; //Para guardarlo al archivo
     private LocalDate fecha;
     private Medicamento medicamento;
     private short cantidadCajas;
 
-    public Compra(LocalDate fecha, Medicamento medicamento, short cantidadCajas) {
+    public Compra(String nombreCliente, LocalDate fecha, Medicamento medicamento, short cantidadCajas) {
+        this.nombreCliente = nombreCliente;
         this.fecha = fecha;
         this.medicamento = medicamento;
         this.cantidadCajas = cantidadCajas;
+    }
+
+    public String getNombreCliente() {
+        return nombreCliente;
+    }
+    public void setNombreCliente(String nombreCliente) {
+        this.nombreCliente = nombreCliente;
     }
 
     public LocalDate getFecha() {

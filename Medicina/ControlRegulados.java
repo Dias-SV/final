@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.util.HashMap;
 import Clientela.Cliente;
 import Clientela.Compra;
+import Clientela.ControlClientes;
 import Exceptions.VentaRestringidaException;
 import Stock.ControlInventario;
 
@@ -67,7 +68,7 @@ public class ControlRegulados {
 
     public static void registrarDispensacion(Cliente cliente, Medicamento med, int cajas, double precioUnitario, LocalDate fecha, String folioReceta) {
         if (cliente != null) {
-            cliente.getHistorial().getCompras().add(new Compra(fecha, med, (short) cajas));
+            cliente.getHistorial().agregarCompra(new Compra(cliente.getNombreCompleto(), fecha, med, (short) cajas));
         }
     }
 
