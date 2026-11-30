@@ -49,7 +49,7 @@ public class Medicamento{
             System.out.println("No hay suficiente producto para esa venta");
         }else{
             stock-=cantidad;
-            System.out.println("Se restaron "+cantidad+" unidades de ");
+            System.out.println("Se restaron "+cantidad+" unidades de " + nombre);
         }
     }
 

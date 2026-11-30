@@ -20,7 +20,7 @@ public class EscrituraCSVFacturas extends EscrituraCSV<Factura>{
 
     @Override
     protected Factura cargarCampos(String[] campo) {
-        return new Factura(campo[0], Integer.parseInt(campo[1]), Integer.parseInt(campo[2]), LocalDate.parse(campo[3]));
+        return new Factura(campo[0], Integer.parseInt(campo[1]), Double.parseDouble(campo[2]), LocalDate.parse(campo[3]));
     }
 
     @Override
