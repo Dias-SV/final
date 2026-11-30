@@ -25,7 +25,17 @@ public class Historial {
     }
 
     public void agregarCompra(Compra compra) {
+        //si ya compro el mismo medicamento ese dia se suman las cajas,
+        //asi la clave del CSV (cliente|fecha|medicamento) no se repite
+        for (Compra c : compras) {
+            if (c.getFecha().isEqual(compra.getFecha())
+                    && c.getMedicamento().getNombre().equalsIgnoreCase(compra.getMedicamento().getNombre())) {
+                c.setCantidadCajas((short) (c.getCantidadCajas() + compra.getCantidadCajas()));
+                return;
+            }
+        }
         compras.add(compra);
+        compras.sort((a, b) -> a.getFecha().compareTo(b.getFecha()));
     }
 
     public int cajasRecientes(String nombreMedicamento, int dias) {
