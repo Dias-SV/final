@@ -35,6 +35,6 @@ class CSVReglas extends EscrituraCSV<Regla> {
 
     @Override
     protected String clave(Regla r) {
-        return r.getMedicamento().getNombre();
+        return r.getMedicamento().getNombre().toLowerCase();
     }
 }

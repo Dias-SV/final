@@ -22,7 +22,7 @@ public class Principal {
             System.out.println("1. Consulta y venta de medicamentos");
             System.out.println("2. Consulta y registro de clientes");
             System.out.println("3. Inventario, facturas y lotes");
-            System.out.println("4. Rsumen y control financiero");
+            System.out.println("4. Resumen y control financiero");
             System.out.println("0. Salir");
             System.out.print("Elige una opción: ");
             try {
@@ -350,6 +350,10 @@ public class Principal {
                         int numFactura = entrada.nextInt();
                         System.out.print("Monto total de la factura ($): ");
                         int montoTotal = entrada.nextInt();
+                        if (ControlFacturas.facturas.containsKey(String.valueOf(numFactura))) {
+                            System.out.println("Ya existe una factura con ese número.");
+                            break;
+                        }
                         entrada.nextLine();
 
                         Factura factura = new Factura(proveedor, numFactura, montoTotal, LocalDate.now());
@@ -358,13 +362,13 @@ public class Principal {
                         int numLotes = entrada.nextInt();
                         entrada.nextLine();
 
+                        ArrayList<Lote> nuevos = new ArrayList<>();
                         for (int i = 1; i <= numLotes; i++) {
                             System.out.println("\n--- Lote " + i + " de " + numLotes + " ---");
                             System.out.print("Nombre exacto del medicamento (debe existir en inventario): ");
                             String nomMed = entrada.nextLine().trim();
-                            Medicamento med = ControlInventario.buscarMedicamento(nomMed);
-                            if (med == null) {
-                                System.out.println("Aviso: El medicamento no está registrado aún.");
+                            if (ControlInventario.buscarMedicamento(nomMed) == null) {
+                                System.out.println("Ese medicamento no está registrado, se omite el lote.");
                                 continue;
                             }
                             System.out.print("Número de lote: ");
@@ -372,13 +376,24 @@ public class Principal {
                             System.out.print("Cantidad de cajas recibidas: ");
                             int cant = entrada.nextInt();
                             entrada.nextLine();
+                            if (cant <= 0 || ControlLotes.lotes.containsKey(String.valueOf(numLote))) {
+                                System.out.println("Cantidad inválida o número de lote ya registrado. Repite este lote.");
+                                i--;
+                                continue;
+                            }
                             System.out.print("Fecha de caducidad (AAAA-MM-DD): ");
                             LocalDate caducidad = LocalDate.parse(entrada.nextLine().trim());
-
-                            Lote lote = new Lote(numLote, nomMed, numFactura, cant, caducidad);
+                            if (!caducidad.isAfter(LocalDate.now())) {
+                                System.out.println("No se puede recibir producto ya caducado. Repite este lote.");
+                                i--;
+                                continue;
+                            }
+                            nuevos.add(new Lote(numLote, nomMed, numFactura, cant, caducidad));
+                        }
+                        for (Lote lote : nuevos) {
                             factura.agregarLote(lote);
                             ControlLotes.agregarLote(lote);
-                            med.reabastecer(cant);
+                            ControlInventario.buscarMedicamento(lote.getNombreMedicamento()).reabastecer(lote.getCantidad());
                         }
 
                         ControlFacturas.agregarFactura(factura);
@@ -436,6 +451,11 @@ public class Principal {
                         System.out.print("Tipo (1 = Antibiótico, 2 = Medicamento controlado): ");
                         int tipoOp = entrada.nextInt();
                         Tipo tipo = (tipoOp == 2) ? Tipo.CONTROLADO : Tipo.ANTIBIOTICO;
+                        if (tipoOp != 1 && tipoOp != 2) {
+                            entrada.nextLine();
+                            System.out.println("Tipo no válido.");
+                            break;
+                        }
                         System.out.print("Límite máximo de cajas por venta: ");
                         int limVenta = entrada.nextInt();
                         System.out.print("Límite máximo de cajas por paciente en 30 días: ");
@@ -444,8 +464,10 @@ public class Principal {
 
                         ControlRegulados.marcarRegulado(medReg, tipo, limVenta, limMensual);
                         System.out.println("Regulación COFEPRIS guardada para " + medReg + ".");
-                    } catch (InputMismatchException | IllegalArgumentException e) {
+                    } catch (InputMismatchException e) {
                         entrada.nextLine();
+                        System.out.println("Error: Verifica que los límites sean numéricos.");
+                    } catch (IllegalArgumentException e) {
                         System.out.println("Error en los datos de regulación: " + e.getMessage());
                     }
                     break;

@@ -34,11 +34,11 @@ public class Cliente{
         return apellido;
     }
     public void setApellido(String apellido) {
-        this.nombre = apellido;
+        this.apellido = apellido;
     }
 
     public String getNombreCompleto() {
-        return nombre + apellido;
+        return nombre + " " + apellido;
     }
 
     public String getCorreo() {

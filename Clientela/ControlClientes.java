@@ -26,6 +26,7 @@ public class ControlClientes{
 
     public static void agregarCliente(String nombre, Cliente cliente) {
         clientes.put(nombre, cliente);
+        guardarCambios();
     }
 
     public static Cliente buscarCliente(String nombre) {
