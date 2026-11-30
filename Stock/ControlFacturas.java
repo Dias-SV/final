@@ -21,6 +21,14 @@ public class ControlFacturas {
         } catch (IOException e) {
             System.out.println("Hubo un problema con el archivo de facturas.");
         }
+
+        //se le regresan sus lotes a cada factura
+        for (Lote l : ControlLotes.lotes.values()) {
+            Factura f = facturas.get(String.valueOf(l.getNumeroFactura()));
+            if (f != null) {
+                f.getLotes().add(l);
+            }
+        }
     }
 
     public static void agregarFactura(Factura factura) {
@@ -28,8 +36,23 @@ public class ControlFacturas {
         guardarCambios();
     }
 
+    public static Factura buscarFactura(int numero) {
+        return facturas.get(String.valueOf(numero));
+    }
+
+    public static void verFacturas() {
+        if (facturas.isEmpty()) {
+            System.out.println("No hay facturas registradas.");
+            return;
+        }
+        for (Factura f : facturas.values()) {
+            System.out.printf("%d | %s | $%.2f | %s | lotes: %d%n", f.getNumero(), f.getProveedor(),
+                f.getMontoTotal(), f.getFecha(), f.getLotes().size());
+        }
+    }
+
     public static double calcularCostosPeriodo(int dias) {
-        LocalDate limite = LocalDate.now().minusDays(dias);
+        LocalDate limite = LocalDate.now().minusDays(dias - 1); //hoy cuenta como dia 1
         double totalCostos = 0;
         for (Factura f : facturas.values()) {
             if (!f.getFecha().isBefore(limite)) {

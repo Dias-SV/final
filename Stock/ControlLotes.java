@@ -33,6 +33,21 @@ public class ControlLotes{
         lotes.put(csv.clave(lote), lote);
     }
 
+    public static boolean existeLote(String nombreMedicamento, String numeroLote) {
+        return lotes.containsKey(nombreMedicamento + "-" + numeroLote);
+    }
+
+    //cajas que siguen en stock pero ya caducaron (no se deben vender)
+    public static int cantidadCaducada(String nombreMedicamento) {
+        int total = 0;
+        for (Lote l : lotesDeMedicamento(nombreMedicamento)) {
+            if (l.estaCaducado()) {
+                total += l.getCantidad();
+            }
+        }
+        return total;
+    }
+
     public static ArrayList<Lote> lotesDeMedicamento(String nombreMedicamento) {
         ArrayList<Lote> resultado = new ArrayList<>();
         for (Lote lote : lotes.values()) {
