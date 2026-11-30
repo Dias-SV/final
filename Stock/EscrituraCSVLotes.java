@@ -12,7 +12,7 @@ public class EscrituraCSVLotes extends EscrituraCSV<Lote>{
 
     @Override
     protected String[] guardarCampos(Lote lote) {
-        return new String[]{String.valueOf(lote.getNumeroLote()),
+        return new String[]{lote.getNumeroLote(),
             lote.getNombreMedicamento(),
             String.valueOf(lote.getNumeroFactura()),
             String.valueOf(lote.getCantidad()),
@@ -27,7 +27,7 @@ public class EscrituraCSVLotes extends EscrituraCSV<Lote>{
 
     @Override
     protected String clave(Lote lote) {
-        return String.valueOf(lote.getNumeroLote());
+        return lote.getNombreMedicamento() + "-" + lote.getNumeroLote(); //por si se repite el numero
     }
 
 }
