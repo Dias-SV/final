@@ -21,7 +21,7 @@ public class EscrituraCSVLotes extends EscrituraCSV<Lote>{
 
     @Override
     protected Lote cargarCampos(String[] campo) {
-        return new Lote(Integer.parseInt(campo[0]), campo[1], Integer.parseInt(campo[2]),
+        return new Lote(campo[0], campo[1], Integer.parseInt(campo[2]),
             Integer.parseInt(campo[3]), LocalDate.parse(campo[4]));
     }
 

@@ -294,8 +294,9 @@ public class Principal {
                             nuevoCliente = new Cliente(nombre, apellido, correo, telefono);
                         }
 
-                        ControlClientes.agregarCliente(nuevoCliente);
-                        System.out.println("Cliente registrado correctamente: " + nuevoCliente.getNombreCompleto());
+                        if (ControlClientes.agregarCliente(nuevoCliente)) {
+                            System.out.println("Cliente registrado correctamente: " + nuevoCliente.getNombreCompleto());
+                        }
                     } catch (InputMismatchException e) {
                         entrada.nextLine();
                         System.out.println("Error: Verifica que teléfono, número y C.P. sean datos numéricos.");
@@ -329,6 +330,7 @@ public class Principal {
             System.out.println("3. Ver inventario");
             System.out.println("4. Marcar medicamento como regulado (COFEPRIS)");
             System.out.println("5. Gestión de lotes y caducidades");
+            System.out.println("6. Ver facturas registradas");
             System.out.println("0. Salir del submenu");
             System.out.print("Elige una opción: ");
 
@@ -349,12 +351,12 @@ public class Principal {
                         System.out.print("Número de factura: ");
                         int numFactura = entrada.nextInt();
                         System.out.print("Monto total de la factura ($): ");
-                        int montoTotal = entrada.nextInt();
+                        double montoTotal = entrada.nextDouble();
+                        entrada.nextLine();
                         if (ControlFacturas.facturas.containsKey(String.valueOf(numFactura))) {
                             System.out.println("Ya existe una factura con ese número.");
                             break;
                         }
-                        entrada.nextLine();
 
                         Factura factura = new Factura(proveedor, numFactura, montoTotal, LocalDate.now());
 
@@ -372,12 +374,18 @@ public class Principal {
                                 continue;
                             }
                             System.out.print("Número de lote: ");
-                            int numLote = entrada.nextInt();
+                            String numLote = entrada.nextLine().trim();
                             System.out.print("Cantidad de cajas recibidas: ");
                             int cant = entrada.nextInt();
                             entrada.nextLine();
-                            if (cant <= 0 || ControlLotes.lotes.containsKey(String.valueOf(numLote))) {
-                                System.out.println("Cantidad inválida o número de lote ya registrado. Repite este lote.");
+                            boolean repetido = ControlLotes.existeLote(nomMed, numLote);
+                            for (Lote l : nuevos) {
+                                if (l.getNombreMedicamento().equals(nomMed) && l.getNumeroLote().equalsIgnoreCase(numLote)) {
+                                    repetido = true;
+                                }
+                            }
+                            if (numLote.isBlank() || cant <= 0 || repetido) {
+                                System.out.println("Lote vacío, cantidad inválida o número de lote ya registrado. Repite este lote.");
                                 i--;
                                 continue;
                             }
@@ -389,6 +397,10 @@ public class Principal {
                                 continue;
                             }
                             nuevos.add(new Lote(numLote, nomMed, numFactura, cant, caducidad));
+                        }
+                        if (nuevos.isEmpty()) {
+                            System.out.println("La factura no tiene ningún lote válido, no se registró.");
+                            break;
                         }
                         for (Lote lote : nuevos) {
                             factura.agregarLote(lote);
@@ -402,7 +414,7 @@ public class Principal {
                         System.out.println("Factura y lotes registrados. Stock actualizado.");
                     } catch (InputMismatchException e) {
                         entrada.nextLine();
-                        System.out.println("Error: Ingresa números enteros válidos.");
+                        System.out.println("Error: Ingresa números válidos.");
                     } catch (DateTimeParseException e) {
                         System.out.println("Error: Formato de fecha inválido. Usa AAAA-MM-DD (ej. 2027-05-15).");
                     }
@@ -422,17 +434,15 @@ public class Principal {
                         double concentracion = entrada.nextDouble();
                         System.out.print("Precio al público ($): ");
                         double precio = entrada.nextDouble();
-                        System.out.print("Stock inicial: ");
-                        int stockInicial = entrada.nextInt();
                         entrada.nextLine();
 
                         Ficha ficha = new Ficha(denominacion, marcaLab, presentacion, concentracion);
                         Medicamento nuevoMed = new Medicamento(nombreMed, ficha, precio);
-                        nuevoMed.setStock(stockInicial);
                         ControlInventario.agregarMedicamento(nuevoMed);
+                        System.out.println("El stock empieza en 0; se agrega registrando una factura con lote y caducidad (opción 1).");
                     } catch (InputMismatchException e) {
                         entrada.nextLine();
-                        System.out.println("Error: Verifica que concentración, precio y stock sean numéricos.");
+                        System.out.println("Error: Verifica que concentración y precio sean numéricos.");
                     }
                     break;
 
@@ -474,6 +484,10 @@ public class Principal {
 
                 case 5:
                     gestionarLotes();
+                    break;
+
+                case 6:
+                    ControlFacturas.verFacturas();
                     break;
 
                 case 0:
@@ -586,7 +600,12 @@ public class Principal {
                         System.out.print("Cantidad física contada en estantería: ");
                         int fisico = entrada.nextInt();
                         entrada.nextLine();
-                        finanzas.cuadrarInventario(nombreMed, fisico);
+                        if (finanzas.cuadrarInventario(nombreMed, fisico) != 0) {
+                            System.out.print("¿Ajustar el stock del sistema al conteo físico? (s/n): ");
+                            if (entrada.nextLine().trim().equalsIgnoreCase("s")) {
+                                finanzas.ajustarStock(nombreMed, fisico);
+                            }
+                        }
                     } catch (InputMismatchException e) {
                         entrada.nextLine();
                         System.out.println("Error: La cantidad física debe ser un número entero.");

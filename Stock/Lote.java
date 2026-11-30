@@ -4,13 +4,13 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
 public class Lote {
-    private int numeroLote;
+    private String numeroLote;
     private String nombreMedicamento;
     private int numeroFactura;
     private int cantidad;
     private LocalDate fechaCaducidad;
 
-    public Lote(int numeroLote, String nombreMedicamento, int numeroFactura, int cantidad, LocalDate fechaCaducidad) {
+    public Lote(String numeroLote, String nombreMedicamento, int numeroFactura, int cantidad, LocalDate fechaCaducidad) {
         this.numeroLote = numeroLote;
         this.nombreMedicamento = nombreMedicamento;
         this.numeroFactura = numeroFactura;
@@ -18,10 +18,10 @@ public class Lote {
         this.fechaCaducidad = fechaCaducidad;
     }
 
-    public int getNumeroLote() {
+    public String getNumeroLote() {
         return numeroLote;
     }
-    public void setNumeroLote(int numeroLote) {
+    public void setNumeroLote(String numeroLote) {
         this.numeroLote = numeroLote;
     }
 

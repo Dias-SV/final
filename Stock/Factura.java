@@ -6,11 +6,11 @@ import java.util.ArrayList;
 public class Factura{
     private String proveedor;
     private int numero;
-    private int montoTotal;
+    private double montoTotal;
     private LocalDate fecha;
     private ArrayList<Lote> lotes;
 
-    public Factura(String proveedor, int numero, int montoTotal) {
+    public Factura(String proveedor, int numero, double montoTotal) {
         this.proveedor = proveedor;
         this.numero = numero;
         this.montoTotal = montoTotal;
@@ -18,7 +18,7 @@ public class Factura{
         this.lotes = new ArrayList<>();
     }
 
-    public Factura(String proveedor, int numero, int montoTotal, LocalDate fecha) {
+    public Factura(String proveedor, int numero, double montoTotal, LocalDate fecha) {
         this.proveedor = proveedor;
         this.numero = numero;
         this.montoTotal = montoTotal;
@@ -40,10 +40,10 @@ public class Factura{
         this.numero = numero;
     }
 
-    public int getMontoTotal() {
+    public double getMontoTotal() {
         return montoTotal;
     }
-    public void setMontoTotal(int montoTotal) {
+    public void setMontoTotal(double montoTotal) {
         this.montoTotal = montoTotal;
     }
 
