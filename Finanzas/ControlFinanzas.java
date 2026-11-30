@@ -46,7 +46,7 @@ public class ControlFinanzas implements Reportable {
 
     // Punto 1 de la propuesta: Ingresos del periodo (ej. últimos 7 días)
     public double calcularIngresos(int dias) {
-        LocalDate limite = LocalDate.now().minusDays(dias);
+        LocalDate limite = LocalDate.now().minusDays(dias - 1); //hoy cuenta como dia 1
         double totalIngresos = 0;
         for (RegistroVenta v : ventas.values()) {
             if (!v.getFecha().isBefore(limite)) {
@@ -90,12 +90,12 @@ public class ControlFinanzas implements Reportable {
         }
     }
 
-    // Punto 3B de la propuesta: Cuadre de inventario físico vs pantalla
-    public void cuadrarInventario(String nombreMedicamento, int conteoFisico) {
+    //regresa la diferencia (fisico - sistema), 0 si cuadra
+    public int cuadrarInventario(String nombreMedicamento, int conteoFisico) {
         Medicamento med = ControlInventario.buscarMedicamento(nombreMedicamento);
         if (med == null) {
             System.out.println("No se encontró el medicamento '" + nombreMedicamento + "' en el sistema.");
-            return;
+            return 0;
         }
         int stockSistema = med.getStock();
         int diferencia = conteoFisico - stockSistema;
@@ -107,10 +107,18 @@ public class ControlFinanzas implements Reportable {
             System.out.println("Estado: INVENTARIO CUADRADO AL 100%.");
         } else {
             System.out.println("Diferencia detectada: " + (diferencia > 0 ? "+" + diferencia : diferencia) + " unidades.");
-            med.setStock(conteoFisico);
-            ControlInventario.guardarCambios();
-            System.out.println("Stock actualizado en el sistema al conteo físico real.");
         }
+        return diferencia;
+    }
+
+    public void ajustarStock(String nombreMedicamento, int conteoFisico) {
+        Medicamento med = ControlInventario.buscarMedicamento(nombreMedicamento);
+        if (med == null) {
+            return;
+        }
+        med.setStock(conteoFisico);
+        ControlInventario.guardarCambios();
+        System.out.println("Stock actualizado en el sistema al conteo físico real.");
     }
 
     private void guardarCambios() {
