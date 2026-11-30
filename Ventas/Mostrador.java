@@ -187,6 +187,10 @@ public class Mostrador {
         } catch (IOException e) {
             System.out.println("La venta se registro, pero no se pudo guardar el inventario: " + e.getMessage());
         }
+
+        String nomCliente = (cliente == null) ? "Publico general" : cliente.getNombreCompleto();
+        Finanzas.ControlFinanzas.getInstance().registrarVenta(fecha, nomCliente, getTotal());
+
         return getTotal();
     }
 }
