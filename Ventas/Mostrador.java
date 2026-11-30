@@ -16,11 +16,6 @@ import Stock.ControlLotes;
 */
 public class Mostrador {
 
-    /** Archivo donde ControlInventario carga/guarda el inventario (ajustalo si lo renombras). */
-    public static String rutaInventario = "medicinas.csv";
-
-    /** Una linea del ticket. *
-
     // ------------------------------------------------ busqueda y ficha (estatico)
 
     /** Medicamentos cuyo nombre, denominacion o marca/laboratorio contienen el texto. */
@@ -47,7 +42,11 @@ public class Mostrador {
         System.out.println("  Presentacion: " + m.getFicha().getPresentacion());
         System.out.println("  Concentracion: " + m.getFicha().getConcentracion());
         System.out.printf("  Precio al publico: $%.2f%n", m.getPrecio());
-        System.out.println("  Stock disponible: " + m.getStock() + (m.getStock() == 0 ? " (AGOTADO)" : ""));
+        int vendible = stockVendible(m);
+        System.out.println("  Stock disponible: " + vendible + (vendible == 0 ? " (AGOTADO)" : ""));
+        if (vendible < m.getStock()) {
+            System.out.println("  ** " + (m.getStock() - vendible) + " caja(s) caducadas pendientes de retirar **");
+        }
 
         Regla regla = ControlRegulados.getRegla(m.getNombre());
         if (regla != null) {
@@ -55,6 +54,11 @@ public class Mostrador {
             System.out.println("  Limite por venta: " + regla.getLimitePorVenta()+ " | Limite mensual por paciente: " + regla.getLimiteMensual());
         }
     }
+    /** Stock que se puede vender: no cuenta las cajas de lotes caducados. */
+    public static int stockVendible(Medicamento m) {
+        return Math.max(0, m.getStock() - ControlLotes.cantidadCaducada(m.getNombre()));
+    }
+
     private final Cliente cliente;            // null = publico general
     private final LocalDate fecha = LocalDate.now();
     private final ArrayList<LineaVenta> lineas = new ArrayList<>();
@@ -116,8 +120,8 @@ public class Mostrador {
         LineaVenta existente = buscarLinea(med.getNombre());
         int total = cantidad + (existente != null ? existente.getCantidad() : 0);
 
-        if (total > med.getStock()) {
-            throw new StockInsuficienteException(med.getNombre(), med.getStock(), total);
+        if (total > stockVendible(med)) {
+            throw new StockInsuficienteException(med.getNombre(), stockVendible(med), total);
         }
         ControlRegulados.validarVenta(cliente, med.getNombre(), total, folioReceta, fecha);
 
@@ -173,9 +177,9 @@ public class Mostrador {
 
         //Verificar sin tocar
         for (LineaVenta l : lineas) {
-            if (l.getCantidad() > l.getMedicamento().getStock()) {
+            if (l.getCantidad() > stockVendible(l.getMedicamento())) {
                 throw new StockInsuficienteException(l.getMedicamento().getNombre(),
-                l.getMedicamento().getStock(), l.getCantidad());
+                stockVendible(l.getMedicamento()), l.getCantidad());
             }
         }
 
@@ -190,7 +194,7 @@ public class Mostrador {
 
         ControlInventario.guardarCambios();
         if (cliente != null) {
-            ControlClientes.guardarCambios();
+            ControlClientes.guardarHistorial();
         }
 
         String nomCliente = (cliente == null) ? "Publico general" : cliente.getNombreCompleto();
