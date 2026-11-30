@@ -1,10 +1,13 @@
+package Ventas;
+
 import java.io.IOException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import Exceptions.*;
 import Clientela.*;
-import Medicina.Medicamento;
+import Medicina.*;
 import Stock.ControlInventario;
+import Stock.ControlLotes;
 
 /**
  Modulo de atencion en mostrador y punto de venta.
@@ -14,7 +17,7 @@ import Stock.ControlInventario;
 public class Mostrador {
 
     /** Archivo donde ControlInventario carga/guarda el inventario (ajustalo si lo renombras). */
-    public static String rutaInventario = "archivo.csv";
+    public static String rutaInventario = "medicinas.csv";
 
     /** Una linea del ticket. *
 
@@ -170,6 +173,7 @@ public class Mostrador {
 
         // Se verifica todo antes de descontar, para no dejar la venta a medias.
         for (LineaVenta l : lineas) {
+            ControlLotes.descontar(l.getMedicamento().getNombre(), l.getCantidad());
             if (l.  getCantidad() > l.getMedicamento().getStock()) {
                 throw new StockInsuficienteException(l.getMedicamento().getNombre(),l.getMedicamento().getStock(), l.getCantidad());
             }

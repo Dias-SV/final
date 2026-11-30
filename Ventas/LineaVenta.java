@@ -1,4 +1,7 @@
+package Ventas;
+
 import Medicina.*;
+
 public class LineaVenta {
         private final Medicamento medicamento;
         private int cantidad;

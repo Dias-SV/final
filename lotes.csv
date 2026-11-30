@@ -1,0 +1,6 @@
+numero,medicamento,factura,cantidad,caducidad
+1,paracetamol,1,1,2027-02-21
+2,paracetamol,1,1,2027-02-21
+3,paracetamol,1,1,2027-04-21
+4,paracetamol,1,1,2027-02-22
+5,paracetamol,1,0,2026-11-30

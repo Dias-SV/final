@@ -1,6 +1,7 @@
 package Medicina;
 
 import Archivos.EscrituraCSV;
+import Stock.ControlInventario;
 
 class CSVReglas extends EscrituraCSV<Regla> {
     @Override
@@ -20,8 +21,12 @@ class CSVReglas extends EscrituraCSV<Regla> {
 
     @Override
     protected Regla cargarCampos(String[] c) {
+        Medicamento med = ControlInventario.buscarMedicamento(c[0]);
+        if (med == null) {
+            med = new Medicamento(c[0], new Ficha(c[0], "N/A", "N/A", 0), 0.0);
+        }
         return new Regla(
-            c[0], //Cambiar a buscar el medicamento
+            med,
             Tipo.valueOf(c[1]),
             Integer.parseInt(c[2]),
             Integer.parseInt(c[3])
